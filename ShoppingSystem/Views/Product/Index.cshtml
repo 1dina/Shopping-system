@@ -1,0 +1,63 @@
+﻿@using System.Linq
+@model List<ShoppingEntities.Entities.Product>
+
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="container mt-4">
+    <h1>Our Products</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <form method="get" action="/Product/Index">
+                <div class="mb-3">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="search" name="search" placeholder="Search products...">
+                </div>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var product in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@product.Name</h5>
+                            <p class="card-text">@product.SKU</p>
+                            <p class="card-text text-primary font-weight-bold">$@product.Price</p>
+                            <p class="card-text">
+                                @if (product.StockQuantity > 0)
+                                {
+                                    <span class="badge bg-success">In Stock (@product.StockQuantity)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                }
+                            </p>
+                            <a href="/Product/Details/@product.ProductId" class="btn btn-info btn-sm">View Details</a>
+                            @if (product.StockQuantity > 0)
+                            {
+                                <form method="post" action="/Cart/Add" style="display:inline;">
+                                    <input type="hidden" name="productId" value="@product.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info">No products found.</div>
+        }
+    </div>
+</div>

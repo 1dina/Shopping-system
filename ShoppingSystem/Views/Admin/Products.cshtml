@@ -1,0 +1,93 @@
+﻿@model IEnumerable<ShoppingEntities.Entities.Product>
+
+@{
+    ViewData["Title"] = "Admin - Products";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>📦 Products Management</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/Admin/CreateProduct" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add New Product
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count() > 0)
+                {
+                    @foreach (var product in Model)
+                    {
+                        <tr>
+                            <td>@product.ProductId</td>
+                            <td><strong>@product.Name</strong></td>
+                            <td><code>@product.SKU</code></td>
+                            <td>
+                                <span class="badge bg-success">
+                                    $@product.Price.ToString("F2")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @(product.StockQuantity > 0 ? "bg-info" : "bg-danger")">
+                                    @product.StockQuantity units
+                                </span>
+                            </td>
+                            <td>
+                                @if (product.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="/Admin/EditProduct/@product.ProductId" class="btn btn-sm btn-primary">Edit</a>
+                                <a href="/Admin/DeleteProduct/@product.ProductId" class="btn btn-sm btn-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No products found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

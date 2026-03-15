@@ -1,0 +1,41 @@
+﻿@using System.Linq
+@model List<ShoppingEntities.Entities.Category>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="container mt-4">
+    <h1>Categories</h1>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var category in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@category.Name</h5>
+                            <p class="card-text">
+                                @if (category.SubCategories.Count() > 0)
+                                {
+                                    <small>@category.SubCategories.Count() subcategories</small>
+                                }
+                                else if (category.Products.Count() > 0)
+                                {
+                                    <small>@category.Products.Count() products</small>
+                                }
+                            </p>
+                            <a href="/Category/Details/@category.CategoryId" class="btn btn-sm btn-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info">No categories found.</div>
+        }
+    </div>
+</div>

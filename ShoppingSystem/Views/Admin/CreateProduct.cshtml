@@ -1,0 +1,59 @@
+﻿@model ShoppingEntities.Entities.Product
+
+@{
+    ViewData["Title"] = "Admin - Create Product";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4>➕ Create New Product</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/Admin/CreateProduct">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Product Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="sku" class="form-label">SKU</label>
+                            <input type="text" class="form-control" id="sku" name="sku" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price" class="form-label">Price</label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="stock" class="form-label">Stock Quantity</label>
+                            <input type="number" class="form-control" id="stock" name="stock" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoryId" class="form-label">Category</label>
+                            <select class="form-control" id="categoryId" name="categoryId" required>
+                                <option value="">-- Select Category --</option>
+                                <option value="1">Electronics</option>
+                                <option value="4">Smartphones</option>
+                                <option value="5">Laptops</option>
+                                <option value="2">Clothing</option>
+                                <option value="6">Men's Clothing</option>
+                                <option value="7">Women's Clothing</option>
+                                <option value="3">Books</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">Create Product</button>
+                            <a href="/Admin/Products" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

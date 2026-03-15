@@ -1,0 +1,14 @@
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\bin\Debug\net8.0\ShoppingEntities.deps.json
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\bin\Debug\net8.0\ShoppingEntities.runtimeconfig.json
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\bin\Debug\net8.0\ShoppingEntities.dll
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\bin\Debug\net8.0\ShoppingEntities.pdb
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.csproj.AssemblyReference.cache
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.AssemblyInfoInputs.cache
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.AssemblyInfo.cs
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.csproj.CoreCompileInputs.cache
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.dll
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\refint\ShoppingEntities.dll
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.pdb
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ShoppingEntities.genruntimeconfig.cache
+C:\Users\Interface\source\repos\ShoppingSystem\ShoppingEntities\obj\Debug\net8.0\ref\ShoppingEntities.dll

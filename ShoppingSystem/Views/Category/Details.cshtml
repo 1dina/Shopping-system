@@ -1,0 +1,84 @@
+﻿@using System.Linq
+
+@{
+    ViewData["Title"] = Model?.Name ?? "Category";
+}
+
+<div class="container mt-4">
+    @if (Model != null)
+    {
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1>@Model.Name</h1>
+                <p class="text-muted">Category</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/Category/Index" class="btn btn-secondary">Back to Categories</a>
+            </div>
+        </div>
+
+        @if (Model.SubCategories.Count > 0)
+        {
+            <div class="mb-4">
+                <h3>Subcategories</h3>
+                <div class="row">
+                    @foreach (var subCategory in Model.SubCategories)
+                    {
+                        <div class="col-md-3 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">@subCategory.Name</h5>
+                                    <a href="/Category/Details/@subCategory.CategoryId" class="btn btn-sm btn-primary">View</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <hr />
+        }
+
+        @if (Model.Products.Count > 0)
+        {
+            <div>
+                <h3>Products in this Category</h3>
+                <div class="row">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="card-text text-primary font-weight-bold">$@product.Price</p>
+                                    <p class="card-text">
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <span class="badge bg-success">In Stock</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        }
+                                    </p>
+                                    <a href="/Product/Details/@product.ProductId" class="btn btn-sm btn-info">View Details</a>
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <button class="btn btn-sm btn-primary">Add to Cart</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">No products in this category.</div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-danger">Category not found.</div>
+    }
+</div>

@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Shopping System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            margin-top: 3rem;
+            padding: 2rem 0;
+        }
+
+        .navbar-text {
+            color: #fff !important;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">🛒 Shopping System</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    @{
+                        var userEmail = Context.Session.GetString("UserEmail");
+                        var userName = Context.Session.GetString("UserName");
+                        var isAdmin = Context.Session.GetString("IsAdmin") == "true";
+                    }
+
+                    <!-- ✅ ADMIN NAVBAR - Different layout for admin -->
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Admin/Products">📦 Products</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Admin/Categories">📂 Categories</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Admin/Orders">📋 Orders</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">🏠 Home</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <!-- ✅ CUSTOMER NAVBAR - Shows for regular users -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Product/Index">Products</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Category/Index">Categories</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Cart/Index">
+                                🛁 Cart
+                            </a>
+                        </li>
+                    }
+
+                    <!-- ✅ USER MENU - Shows for both admin and customers when logged in -->
+                    @if (!string.IsNullOrEmpty(userEmail))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                👤 @userName
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                @if (!isAdmin)
+                                {
+                                    <li><a class="dropdown-item" href="/Order/Index">My Orders</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                <li>
+                                    <a class="dropdown-item" href="/Account/Logout">Logout</a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <!-- ✅ NOT LOGGED IN - Show login/register -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Account/Login">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Account/Register">Register</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <main class="container my-4">
+        @RenderBody()
+    </main>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Shopping System</h5>
+                    <p>Your trusted online store for quality products.</p>
+                </div>
+            </div>
+            <hr />
+            <p class="text-center mb-0">&copy; 2024 Shopping System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

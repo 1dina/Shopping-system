@@ -1,0 +1,127 @@
+﻿@model ShoppingEntities.Entities.Order
+
+@{
+    ViewData["Title"] = "Admin - Order Details";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>📦 Order Details: @Model?.OrderNumber</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/Admin/Orders" class="btn btn-secondary">Back to Orders</a>
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>Order Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Order ID:</strong> @Model.OrderId</p>
+                        <p><strong>Order Number:</strong> <code>@Model.OrderNumber</code></p>
+                        <p><strong>Customer:</strong> @Model.AppUser?.Email</p>
+                        <p><strong>Order Date:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                        <p><strong>Total Amount:</strong> <span class="badge bg-success">${@Model.TotalAmount.ToString("F2")}</span></p>
+                        <p>
+                            <strong>Status:</strong>
+                            @{
+                                var statusBadge = Model.Status switch
+                                {
+                                    0 => "bg-warning",
+                                    1 => "bg-info",
+                                    2 => "bg-primary",
+                                    3 => "bg-success",
+                                    _ => "bg-secondary"
+                                };
+                                var statusText = Model.Status switch
+                                {
+                                    0 => "Pending",
+                                    1 => "Processing",
+                                    2 => "Shipped",
+                                    3 => "Delivered",
+                                    _ => "Unknown"
+                                };
+                            }
+                            <span class="badge @statusBadge">@statusText</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5>Shipping Address</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.Address != null)
+                        {
+                            <p><strong>Street:</strong> @Model.Address.Street</p>
+                            <p><strong>City:</strong> @Model.Address.City</p>
+                            <p><strong>Country:</strong> @Model.Address.Country</p>
+                            <p><strong>Zip Code:</strong> @Model.Address.Zip</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No shipping address found</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5>Order Items</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Unit Price</th>
+                                        <th>Quantity</th>
+                                        <th>Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.Items != null && ViewBag.Items.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.Items)
+                                        {
+                                            <tr>
+                                                <td>@item.Product?.Name ?? "N/A"</td>
+                                                <td>${@item.UnitPrice.ToString("F2")}</td>
+                                                <td>@item.Quantity</td>
+                                                <td>${@item.LineTotal.ToString("F2")}</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">No items found</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Order not found</div>
+    }
+</div>

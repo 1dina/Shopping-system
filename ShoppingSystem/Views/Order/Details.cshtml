@@ -1,0 +1,105 @@
+﻿@using System.Linq
+@using ShoppingEntities.Repositories
+@using ShoppingEntities.Repositories.ShoppingRepositories.Repositories
+@inject IProductRepository ProductRepository
+
+@{
+    ViewData["Title"] = "Order Details";
+
+    decimal subtotal = 0;
+    List<dynamic> items = new List<dynamic>();
+    if (ViewBag.Items != null)
+    {
+        items = ((IEnumerable<dynamic>)ViewBag.Items).ToList();
+        subtotal = items.Sum(x => (decimal)x.LineTotal); // sum once
+    }
+    decimal tax = subtotal * 0.1m;
+    decimal total = Model?.TotalAmount > 0 ? Model.TotalAmount : subtotal + tax;
+}
+
+<div class="container mt-4">
+    @if (Model != null)
+    {
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1>@Model.OrderNumber</h1>
+                <hr />
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/Order/Index" class="btn btn-secondary">Back to Orders</a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header"><h5>📦 Order Items</h5></div>
+                    <div class="card-body">
+                        @if (items.Count > 0)
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Unit Price</th>
+                                            <th>Quantity</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in items)
+                                        {
+                                            var product = await ProductRepository.GetByIdAsync(item.ProductId);
+                                            var productName = product?.Name ?? "Unknown Product";
+                                            var productSKU = product?.SKU ?? "N/A";
+
+                                            <tr>
+                                                <td>
+                                                    <strong>@productName</strong><br />
+                                                    <small class="text-muted">SKU: @productSKU</small>
+                                                </td>
+                                                <td>$@item.UnitPrice.ToString("F2")</td>
+                                                <td>@item.Quantity</td>
+                                                <td><strong>$@item.LineTotal.ToString("F2")</strong></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">No items in this order.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Order Summary Card -->
+                <div class="card sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white"><h5 class="mb-0">💰 Order Summary</h5></div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <strong>$@subtotal.ToString("F2")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                            <span>Tax (10%):</span>
+                            <strong>$@tax.ToString("F2")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <h5 class="mb-0">Total:</h5>
+                            <h5 class="mb-0 text-success">$@total.ToString("F2")</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Order not found.</div>
+    }
+</div>
