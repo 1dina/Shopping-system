@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ShoppingEntities.Repositories;
 using ShoppingEntities.Repositories.ShoppingRepositories.Repositories;
 
 namespace ShoppingSystem.Controllers
@@ -12,43 +13,71 @@ namespace ShoppingSystem.Controllers
             _productRepository = productRepository;
         }
 
-        public async Task<IActionResult> Index(int? categoryId, string? search, int page = 1)
+        public async Task<IActionResult> Index(int page = 1, string search = "")
         {
-            int pageSize = 12;
-            var products = await _productRepository.GetProductsWithPaginationAsync(
-                page, pageSize, categoryId, search, "name");
+            try
+            {
+                int pageSize = 9; 
 
-            var count = await _productRepository.GetProductCountAsync(categoryId, search);
+        var allProducts = await _productRepository.GetAllAsync();
+        allProducts = allProducts.Where(p => p.IsActive).ToList();
 
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = (int)Math.Ceiling((double)count / pageSize);
-            ViewBag.SelectedCategory = categoryId;
-            ViewBag.SearchQuery = search;
+                if (!string.IsNullOrEmpty(search))
+                {
+                    allProducts = allProducts
+                        .Where(p => p.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                   p.SKU.Contains(search, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    ViewBag.SearchQuery = search;
+                }
 
-            return View(products);
+                int totalProducts = allProducts.Count();
+        int totalPages = (int)Math.Ceiling((double)totalProducts / pageSize);
+
+                if (page< 1) page = 1;
+                if (page > totalPages && totalPages > 0) page = totalPages;
+
+                var pagedProducts = allProducts
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+
+                ViewBag.CurrentPage = page;
+                ViewBag.TotalPages = totalPages;
+                ViewBag.TotalProducts = totalProducts;
+
+                return View(pagedProducts);
+}
+            catch (Exception ex)
+            {
+
+    return View(new List<ShoppingEntities.Entities.Product>());
+}
         }
 
         public async Task<IActionResult> Details(int id)
+{
+
+    try
+    {
+        var product = await _productRepository.GetByIdAsync(id);
+        if (product == null)
         {
-            var product = await _productRepository.GetByIdAsync(id);
-            if (product == null)
-                return NotFound();
-
-            var relatedProducts = await _productRepository.GetRelatedProductsAsync(
-                product.CategoryId, id);
-
-            ViewBag.RelatedProducts = relatedProducts;
-            return View(product);
+            return NotFound();
         }
 
-        public async Task<IActionResult> Search(string q)
+        if (!product.IsActive)
         {
-            if (string.IsNullOrWhiteSpace(q))
-                return RedirectToAction(nameof(Index));
-
-            var products = await _productRepository.SearchProductsAsync(q);
-            ViewBag.SearchQuery = q;
-            return View("Index", products);
+            return NotFound("This product is no longer available");
         }
+
+        return View(product);
+    }
+    catch (Exception ex)
+    {
+        return BadRequest();
+    }
+}
     }
 }

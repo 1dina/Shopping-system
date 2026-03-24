@@ -1,0 +1,67 @@
+﻿@model ShoppingEntities.Entities.Category
+@{
+    ViewData["Title"] = "Admin - Create Category";
+}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4>➕ Create New Category</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Message"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            @TempData["Message"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form method="post" action="/Admin/CreateCategory">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Category Name *</label>
+                            <input type="text" class="form-control" id="name" name="category.Name" placeholder="e.g., Electronics, Clothing, Books" required autofocus>
+                            <small class="text-muted">Enter a unique category name</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="parentCategoryId" class="form-label">Parent Category (Optional)</label>
+                            <select class="form-control" id="parentCategoryId" name="category.ParentCategoryId">
+                                <option value="">-- No Parent (Root Category) --</option>
+                                <option value="1">Electronics</option>
+                                <option value="2">Clothing</option>
+                                <option value="3">Books</option>
+                                <option value="4">Smartphones</option>
+                                <option value="5">Laptops</option>
+                                <option value="6">Men's Clothing</option>
+                                <option value="7">Women's Clothing</option>
+                            </select>
+                            <small class="text-muted">
+                                Leave empty to create a root category.
+                                Select a parent to create a sub-category.
+                            </small>
+                        </div>
+
+                        <div class="alert alert-info" role="alert">
+                            <strong>ℹ️ Categories explained:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li><strong>Root Category:</strong> Top-level category (e.g., Electronics)</li>
+                                <li><strong>Sub-Category:</strong> Category under a parent (e.g., Smartphones under Electronics)</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success flex-grow-1">
+                                ✓ Create Category
+                            </button>
+                            <a href="/Admin/Categories" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

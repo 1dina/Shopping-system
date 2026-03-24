@@ -1,9 +1,7 @@
 ﻿@model ShoppingEntities.Entities.Product
-
 @{
     ViewData["Title"] = "Admin - Create Product";
 }
-
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-8">
@@ -15,27 +13,28 @@
                     <form method="post" action="/Admin/CreateProduct">
                         <div class="mb-3">
                             <label for="name" class="form-label">Product Name</label>
-                            <input type="text" class="form-control" id="name" name="name" required>
+                            <input type="text" class="form-control" id="name" name="product.Name" placeholder="e.g., iPhone 15 Pro" required>
                         </div>
 
                         <div class="mb-3">
-                            <label for="sku" class="form-label">SKU</label>
-                            <input type="text" class="form-control" id="sku" name="sku" required>
+                            <label for="sku" class="form-label">SKU (Stock Keeping Unit)</label>
+                            <input type="text" class="form-control" id="sku" name="product.SKU" placeholder="e.g., PROD-001" required>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="price" class="form-label">Price</label>
-                            <input type="number" class="form-control" id="price" name="price" step="0.01" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="stock" class="form-label">Stock Quantity</label>
-                            <input type="number" class="form-control" id="stock" name="stock" required>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="price" class="form-label">Price ($)</label>
+                                <input type="number" class="form-control" id="price" name="product.Price" step="0.01" placeholder="99.99" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stock" class="form-label">Stock Quantity</label>
+                                <input type="number" class="form-control" id="stock" name="product.StockQuantity" placeholder="100" required>
+                            </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="categoryId" class="form-label">Category</label>
-                            <select class="form-control" id="categoryId" name="categoryId" required>
+                            <select class="form-control" id="categoryId" name="product.CategoryId" required>
                                 <option value="">-- Select Category --</option>
                                 <option value="1">Electronics</option>
                                 <option value="4">Smartphones</option>
@@ -46,9 +45,31 @@
                                 <option value="3">Books</option>
                             </select>
                         </div>
+                        <div class="mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="form-check form-switch">
+                                        <input type="hidden" name="product.IsActive" value="false">
+                                        <input type="checkbox" class="form-check-input" id="isActive" name="product.IsActive" value="true" checked
+                                               onchange="updateStatus()">
+                                        <label class="form-check-label" for="isActive">
+                                            <strong>Product Status</strong>
+                                        </label>
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success fs-6" id="statusBadge">
+                                            ✓ ACTIVE - Visible to customers
+                                        </span>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">
+                                        Check to make product visible to customers. Uncheck to hide it.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success">Create Product</button>
+                            <button type="submit" class="btn btn-success">✓ Create Product</button>
                             <a href="/Admin/Products" class="btn btn-secondary">Cancel</a>
                         </div>
                     </form>
@@ -57,3 +78,20 @@
         </div>
     </div>
 </div>
+
+<script>
+    function updateStatus() {
+        const isActiveCheckbox = document.getElementById('isActive');
+        const statusBadge = document.getElementById('statusBadge');
+
+        if (isActiveCheckbox.checked) {
+            statusBadge.innerHTML = '✓ ACTIVE - Visible to customers';
+            statusBadge.className = 'badge bg-success fs-6';
+            console.log('[CreateProduct] Status: ACTIVE');
+        } else {
+            statusBadge.innerHTML = '✗ INACTIVE - Hidden from customers';
+            statusBadge.className = 'badge bg-danger fs-6';
+            console.log('[CreateProduct] Status: INACTIVE');
+        }
+    }
+</script>

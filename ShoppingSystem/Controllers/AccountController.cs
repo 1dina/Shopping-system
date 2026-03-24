@@ -20,7 +20,6 @@ namespace ShoppingSystem.Controllers
             return View();
         }
 
-        // Login POST
         [HttpPost]
         public async Task<IActionResult> Login(string email, string password)
         {
@@ -110,8 +109,6 @@ namespace ShoppingSystem.Controllers
 
                 await _userRepository.AddAsync(newUser);
                 await _userRepository.SaveAsync();
-
-                // Auto-login
                 HttpContext.Session.SetString("UserId", newUser.Id.ToString());
                 HttpContext.Session.SetString("UserEmail", newUser.Email);
                 HttpContext.Session.SetString("UserName", newUser.FullName);

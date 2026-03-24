@@ -1,9 +1,8 @@
-﻿@model IEnumerable<ShoppingEntities.Entities.Product>
-
+﻿@using System.Linq
+@model IEnumerable<ShoppingEntities.Entities.Product>
 @{
     ViewData["Title"] = "Admin - Products";
 }
-
 <div class="container mt-5">
     <div class="row mb-4">
         <div class="col-md-8">
@@ -15,7 +14,6 @@
             </a>
         </div>
     </div>
-
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show">
@@ -23,7 +21,6 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
-
     @if (TempData["Message"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show">
@@ -31,7 +28,6 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
-
     <div class="table-responsive">
         <table class="table table-striped table-hover">
             <thead class="table-dark">
@@ -67,11 +63,11 @@
                             <td>
                                 @if (product.IsActive)
                                 {
-                                    <span class="badge bg-success">Active</span>
+                                    <span class="badge bg-success">✓ Active</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-secondary">Inactive</span>
+                                    <span class="badge bg-secondary">✗ Inactive</span>
                                 }
                             </td>
                             <td>
@@ -84,10 +80,55 @@
                 else
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted">No products found</td>
+                        <td colspan="7" class="text-center text-muted">No products found</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+
+    @{
+        int currentPage = ViewBag.CurrentPage ?? 1;
+        int totalPages = ViewBag.TotalPages ?? 1;
+    }
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    @if (currentPage == 1)
+                    {
+                        <span class="page-link">← Previous</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="/Admin/Products?page=@(currentPage - 1)">← Previous</a>
+                    }
+                </li>
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" href="/Admin/Products?page=@i">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    @if (currentPage == totalPages)
+                    {
+                        <span class="page-link">Next →</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="/Admin/Products?page=@(currentPage + 1)">Next →</a>
+                    }
+                </li>
+            </ul>
+        </nav>
+
+        <div class="text-center text-muted mb-4">
+            <small>Page @currentPage of @totalPages</small>
+        </div>
+    }
 </div>

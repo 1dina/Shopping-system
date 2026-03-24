@@ -1,13 +1,10 @@
 ﻿@using System.Linq
 @model List<ShoppingEntities.Entities.Product>
-
 @{
     ViewData["Title"] = "Products";
 }
-
 <div class="container mt-4">
-    <h1>Our Products</h1>
-
+    <h1>🛍️ Our Products</h1>
     <div class="row mb-4">
         <div class="col-md-3">
             <form method="get" action="/Product/Index">
@@ -15,41 +12,46 @@
                     <label for="search" class="form-label">Search</label>
                     <input type="text" class="form-control" id="search" name="search" placeholder="Search products...">
                 </div>
-                <button type="submit" class="btn btn-primary">Search</button>
+                <button type="submit" class="btn btn-primary">🔍 Search</button>
             </form>
         </div>
     </div>
-
     <div class="row">
         @if (Model != null && Model.Any())
         {
             @foreach (var product in Model)
             {
                 <div class="col-md-4 mb-4">
-                    <div class="card">
+                    <div class="card h-100">
                         <div class="card-body">
                             <h5 class="card-title">@product.Name</h5>
-                            <p class="card-text">@product.SKU</p>
-                            <p class="card-text text-primary font-weight-bold">$@product.Price</p>
+                            <p class="card-text text-muted"><code>@product.SKU</code></p>
+                            <p class="card-text">
+                                <span class="badge bg-success fs-6">
+                                    $@product.Price.ToString("F2")
+                                </span>
+                            </p>
                             <p class="card-text">
                                 @if (product.StockQuantity > 0)
                                 {
-                                    <span class="badge bg-success">In Stock (@product.StockQuantity)</span>
+                                    <span class="badge bg-info">✓ In Stock (@product.StockQuantity)</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-danger">Out of Stock</span>
+                                    <span class="badge bg-danger">✗ Out of Stock</span>
                                 }
                             </p>
-                            <a href="/Product/Details/@product.ProductId" class="btn btn-info btn-sm">View Details</a>
-                            @if (product.StockQuantity > 0)
-                            {
-                                <form method="post" action="/Cart/Add" style="display:inline;">
-                                    <input type="hidden" name="productId" value="@product.ProductId" />
-                                    <input type="hidden" name="quantity" value="1" />
-                                    <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
-                                </form>
-                            }
+                            <div class="d-flex gap-2">
+                                <a href="/Product/Details/@product.ProductId" class="btn btn-outline-info btn-sm flex-grow-1">View Details</a>
+                                @if (product.StockQuantity > 0)
+                                {
+                                    <form method="post" action="/Cart/Add" style="display:inline; flex-grow-1;">
+                                        <input type="hidden" name="productId" value="@product.ProductId" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">🛒 Add to Cart</button>
+                                    </form>
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -57,7 +59,60 @@
         }
         else
         {
-            <div class="alert alert-info">No products found.</div>
+            <div class="alert alert-info">
+                <strong>ℹ️ No products found.</strong>
+                @if (ViewBag.SearchQuery != null)
+                {
+                    <p>Try searching for something else or <a href="/Product/Index">view all products</a></p>
+                }
+            </div>
         }
     </div>
+    @{
+        int currentPage = ViewBag.CurrentPage ?? 1;
+        int totalPages = ViewBag.TotalPages ?? 1;
+        string searchQuery = ViewBag.SearchQuery ?? "";
+    }
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Product pagination" class="mt-5 mb-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    @if (currentPage == 1)
+                    {
+                        <span class="page-link">← Previous</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="/Product/Index?page=@(currentPage - 1)&search=@searchQuery">← Previous</a>
+                    }
+                </li>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" href="/Product/Index?page=@i&search=@searchQuery">@i</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    @if (currentPage == totalPages)
+                    {
+                        <span class="page-link">Next →</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="/Product/Index?page=@(currentPage + 1)&search=@searchQuery">Next →</a>
+                    }
+                </li>
+            </ul>
+        </nav>
+        <div class="text-center text-muted mb-4">
+            <small>Showing page <strong>@currentPage</strong> of <strong>@totalPages</strong></small>
+            @if (ViewBag.TotalProducts > 0)
+            {
+                <br />
+                <small>Total products: <strong>@ViewBag.TotalProducts</strong></small>
+            }
+        </div>
+    }
 </div>

@@ -76,7 +76,7 @@ namespace ShoppingSystem.Controllers
         }
 
         public async Task<IActionResult> Create()
-         { 
+        {
             var userId = HttpContext.Session.GetString("UserId");
 
             if (string.IsNullOrEmpty(userId))
@@ -102,7 +102,7 @@ namespace ShoppingSystem.Controllers
                 return View();
             }
             catch (Exception ex)
-            { 
+            {
                 TempData["Message"] = $"Error loading checkout: {ex.Message}";
                 return RedirectToAction("Index", "Cart");
             }
@@ -128,11 +128,9 @@ namespace ShoppingSystem.Controllers
 
                 if (cart.Count == 0)
                 {
-                
                     TempData["Message"] = "Your cart is empty.";
                     return RedirectToAction("Index", "Cart");
                 }
-
 
                 int shippingAddressId;
 
@@ -148,7 +146,7 @@ namespace ShoppingSystem.Controllers
                         City = city,
                         Country = country,
                         Zip = zip,
-                        UserId = userId  
+                        UserId = userId
                     };
 
                     await _addressRepository.AddAsync(newAddress);
@@ -163,17 +161,23 @@ namespace ShoppingSystem.Controllers
 
                 decimal totalAmount = 0;
                 var cartProducts = new List<(int ProductId, int Quantity, decimal UnitPrice)>();
-
                 foreach (var cartItem in cart)
                 {
                     var product = await _productRepository.GetByIdAsync(cartItem.Key);
-                    if (product != null)
+                    if (product == null)
                     {
-                        decimal lineTotal = product.Price * cartItem.Value;
-                        totalAmount += lineTotal;
-                        cartProducts.Add((cartItem.Key, cartItem.Value, product.Price));
-                        Console.WriteLine($"[Create POST] Product {product.Name}: {cartItem.Value} × ${product.Price} = ${lineTotal}");
+                        TempData["Message"] = $"Product not found";
+                        return RedirectToAction("Create");
                     }
+                    if (product.StockQuantity < cartItem.Value)
+                    {
+                        TempData["Message"] = $"Insufficient stock for {product.Name}. Available: {product.StockQuantity}, Requested: {cartItem.Value}";
+                        return RedirectToAction("Create");
+                    }
+
+                    decimal lineTotal = product.Price * cartItem.Value;
+                    totalAmount += lineTotal;
+                    cartProducts.Add((cartItem.Key, cartItem.Value, product.Price));
                 }
 
                 decimal tax = totalAmount * 0.1m;
@@ -182,11 +186,11 @@ namespace ShoppingSystem.Controllers
                 var order = new ShoppingEntities.Entities.Order
                 {
                     OrderNumber = $"ORD-{DateTime.Now:yyyyMMddHHmmss}",
-                    UserId = userId,  
+                    UserId = userId,
                     ShippingAddressId = shippingAddressId,
                     OrderDate = DateTime.Now,
                     Status = 0, //Pending
-                    TotalAmount = totalAmount  
+                    TotalAmount = totalAmount
                 };
 
                 await _orderRepository.AddAsync(order);
@@ -194,6 +198,10 @@ namespace ShoppingSystem.Controllers
 
                 foreach (var (productId, quantity, unitPrice) in cartProducts)
                 {
+                    var product = await _productRepository.GetByIdAsync(productId);
+                    int previousStock = product.StockQuantity;
+                    product.StockQuantity -= quantity;
+                    await _productRepository.UpdateAsync(product);
                     var orderItem = new ShoppingEntities.Entities.OrderItem
                     {
                         OrderId = order.OrderId,
@@ -207,6 +215,8 @@ namespace ShoppingSystem.Controllers
                 }
 
                 await _orderRepository.SaveAsync();
+                await _productRepository.SaveAsync();
+
                 HttpContext.Session.Remove("cart");
                 TempData["SuccessMessage"] = $"Order {order.OrderNumber} placed successfully!";
 

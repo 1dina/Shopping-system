@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using ShoppingEntities.Entities;
 using ShoppingEntities.Repositories;
 using ShoppingEntities.Repositories.ShoppingRepositories.Repositories;
@@ -21,7 +23,6 @@ namespace ShoppingSystem.Controllers
             _orderRepository = orderRepository;
         }
 
-        // Products
         public async Task<IActionResult> Products(int page = 1)
         {
             int pageSize = 10;
@@ -42,21 +43,37 @@ namespace ShoppingSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(Product product)
         {
-            if (ModelState.IsValid)
+
+            try
             {
+                if (string.IsNullOrEmpty(product.Name))
+                {
+                    TempData["Message"] = "Product name is required";
+                    return View(product);
+                }
+
                 product.CreatedAt = DateTime.Now;
+                product.IsActive = true; 
                 await _productRepository.AddAsync(product);
                 await _productRepository.SaveAsync();
+                TempData["SuccessMessage"] = $"Product '{product.Name}' created successfully!";
                 return RedirectToAction(nameof(Products));
             }
-            return View(product);
+            catch (Exception ex)
+            {
+                TempData["Message"] = $"Error: {ex.Message}";
+                return View(product);
+            }
         }
 
         public async Task<IActionResult> EditProduct(int id)
         {
             var product = await _productRepository.GetByIdAsync(id);
             if (product == null)
-                return NotFound();
+            {
+                TempData["Message"] = "Product not found";
+                return RedirectToAction(nameof(Products));
+            }
 
             return View(product);
         }
@@ -64,17 +81,38 @@ namespace ShoppingSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> EditProduct(int id, Product product)
         {
-            if (id != product.ProductId)
-                return NotFound();
-
-            if (ModelState.IsValid)
+            try
             {
-                await _productRepository.UpdateAsync(product);
+                product.ProductId = id;
+
+                var existingProduct = await _productRepository.GetByIdAsync(id);
+                if (existingProduct == null)
+                {
+                    TempData["Message"] = "Product not found";
+                    return RedirectToAction(nameof(Products));
+                }
+                existingProduct.Name = product.Name;
+                existingProduct.SKU = product.SKU;
+                existingProduct.Price = product.Price;
+                existingProduct.StockQuantity = product.StockQuantity;
+                existingProduct.CategoryId = product.CategoryId;
+                existingProduct.IsActive = product.IsActive;
+                await _productRepository.UpdateAsync(existingProduct);
                 await _productRepository.SaveAsync();
+
+                var verify = await _productRepository.GetByIdAsync(id);
+
+                TempData["SuccessMessage"] = $"Product '{existingProduct.Name}' updated! IsActive: {verify.IsActive}";
                 return RedirectToAction(nameof(Products));
             }
-            return View(product);
+            catch (Exception ex)
+            {
+                TempData["Message"] = $"Error: {ex.Message}";
+                return View(product);
+            }
         }
+
+
 
         public async Task<IActionResult> DeleteProduct(int id)
         {
@@ -88,12 +126,43 @@ namespace ShoppingSystem.Controllers
         [HttpPost, ActionName("DeleteProduct")]
         public async Task<IActionResult> DeleteProductConfirmed(int id)
         {
-            await _productRepository.DeleteAsync(id);
-            await _productRepository.SaveAsync();
+            var product = await _productRepository.GetByIdAsync(id);
+
+            if (product == null)
+            {
+                TempData["Message"] = "⚠️ Product not found or already deleted!";
+                return RedirectToAction(nameof(Products));
+            }
+
+            try
+            {
+                string productName = product.Name;
+                await _productRepository.DeleteAsync(product.ProductId);
+                await _productRepository.SaveAsync();
+
+                TempData["SuccessMessage"] = $"✅ Product '{productName}' deleted successfully!";
+            }
+            catch (DbUpdateException dbEx)
+            {
+                var innerMessage = dbEx.InnerException?.Message;
+
+                if (dbEx.InnerException is SqlException sqlEx && sqlEx.Number == 547)
+                {
+                    TempData["Message"] = "⚠️ Cannot delete this product because it exists in customer orders.";
+                }
+                else
+                {
+                    TempData["Message"] = $"Error deleting product: {innerMessage}";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["Message"] = $"Error deleting product: {ex.Message}";
+            }
+
             return RedirectToAction(nameof(Products));
         }
 
-        // Categories
         public async Task<IActionResult> Categories()
         {
             var categories = await _categoryRepository.GetAllAsync();
@@ -110,9 +179,17 @@ namespace ShoppingSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                await _categoryRepository.AddAsync(category);
-                await _categoryRepository.SaveAsync();
-                return RedirectToAction(nameof(Categories));
+                try
+                {
+                    await _categoryRepository.AddAsync(category);
+                    await _categoryRepository.SaveAsync();
+                    TempData["SuccessMessage"] = "Category created successfully!";
+                    return RedirectToAction(nameof(Categories));
+                }
+                catch (Exception ex)
+                {
+                    TempData["Message"] = $"Error: {ex.Message}";
+                }
             }
             return View(category);
         }
@@ -129,14 +206,22 @@ namespace ShoppingSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> EditCategory(int id, Category category)
         {
-            if (id != category.CategoryId)
-                return NotFound();
+
+            category.CategoryId = id;
 
             if (ModelState.IsValid)
             {
-                await _categoryRepository.UpdateAsync(category);
-                await _categoryRepository.SaveAsync();
-                return RedirectToAction(nameof(Categories));
+                try
+                {
+                    await _categoryRepository.UpdateAsync(category);
+                    await _categoryRepository.SaveAsync();
+                    TempData["SuccessMessage"] = "Category updated successfully!";
+                    return RedirectToAction(nameof(Categories));
+                }
+                catch (Exception ex)
+                {
+                    TempData["Message"] = $"Error: {ex.Message}";
+                }
             }
             return View(category);
         }
@@ -153,12 +238,41 @@ namespace ShoppingSystem.Controllers
         [HttpPost, ActionName("DeleteCategory")]
         public async Task<IActionResult> DeleteCategoryConfirmed(int id)
         {
-            await _categoryRepository.DeleteAsync(id);
-            await _categoryRepository.SaveAsync();
+            try
+            {
+                var category = await _categoryRepository.GetByIdAsync(id);
+
+                if (category != null)
+                {
+                    await _categoryRepository.DeleteAsync(category.CategoryId);
+                    await _categoryRepository.SaveAsync();
+
+                    TempData["SuccessMessage"] = $"Category '{category.Name}' deleted successfully!";
+                }
+                else
+                {
+                    TempData["Message"] = "Category not found";
+                }
+            }
+            catch (DbUpdateException dbEx)
+            {
+                var innerMessage = dbEx.InnerException?.Message;
+                if (dbEx.InnerException is SqlException sqlEx && sqlEx.Number == 547)
+                {
+                    TempData["Message"] = "⚠️ Cannot delete this category because it contains products. Please remove or reassign them first.";
+                }
+                else
+                {
+                    TempData["Message"] = $"Error deleting category: {innerMessage}";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["Message"] = $"Error deleting category: {ex.Message}";
+            }
+
             return RedirectToAction(nameof(Categories));
         }
-
-        // Orders
         public async Task<IActionResult> Orders(int page = 1)
         {
             int pageSize = 10;
@@ -175,8 +289,23 @@ namespace ShoppingSystem.Controllers
         {
             var order = await _orderRepository.GetOrderWithItemsAsync(id);
             if (order == null)
-                return NotFound();
+            {
+                TempData["Message"] = "Order not found";
+                return RedirectToAction(nameof(Orders));
+            }
 
+            var items = await _orderRepository.GetOrderItemsByOrderAsync(id);
+            var itemsList = items.ToList();
+
+            foreach (var item in itemsList)
+            {
+                if (item.Product == null && item.ProductId > 0)
+                {
+                    item.Product = await _productRepository.GetByIdAsync(item.ProductId);
+                }
+            }
+
+            ViewBag.Items = itemsList;
             return View(order);
         }
     }
